@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+_cn/
+midia/
+*.mp4
+*.mov
+*.jpg
+*.png
+*.wav
+*.mp3

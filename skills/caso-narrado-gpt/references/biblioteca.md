@@ -1,0 +1,20 @@
+# Como montar no padrão da biblioteca
+
+Use a narração real e o material de cada aluna. Nunca copie índices de palavras, pontos faciais ou câmeras de outro caso. As instruções específicas da pessoa prevalecem. O mapa recebe os números de frases.txt após cortar. Agrupe a fala em abertura, apresentação da queixa, análise, lista de regiões e, se existirem, tratamento e resultado. Não invente etapas ausentes.
+
+## Ritmo, enquadramento e texto
+- Use 1,1× nos sete tipos, inclusive Narração e Narração com Atendimento. O corte recalcula as palavras, as emendas e os movimentos da profissional. Faça os comandos de corte na pasta com a gravação original. Não aplique outra aceleração na exportação.
+- Quando houver várias fotos, selecione uma pose calma de três quartos, com a região mencionada visível. Use a mesma imagem ao voltar a esse ângulo. Confira a cabeça inteira, os limites do cartão e a posição da legenda durante a aproximação. Mantenha a câmera automática da foto sempre que possível.
+- No início de uma lista, passe para o rosto na palavra que introduz a primeira região, por exemplo no artigo imediatamente anterior a ela. Para uma queixa, use um traço por região na palavra correspondente, com duração e início nativos. Evite deslocamentos arbitrários e não comprima a última marca. Se o desenho não couber, antecipe no máximo até o começo da expressão correspondente. Confira a forma completa antes do fim. A câmera deve estar estável durante os traços.
+- Use a fonte, a linha de base e a transição de legenda de cada tipo. Mantenha a legenda presa à fala. Se algo cobrir olhos, nariz ou boca, corrija a posição da foto ou da profissional. Não mova a legenda palavra a palavra.
+
+## Regras por estilo
+1. **Resultado 1**. Abra com a foto de três quartos no cartão e a profissional no plano aberto. Omita zoom para usar a primeira virada de sentido do gancho, como “mas”. Sem contraste o motor procura a primeira pausa entre orações. Se não houver, escolha a palavra forte da pergunta. Nesse instante, confira se a aproximação e a mudança da legenda para o centro acontecem juntas. Use itálico só na palavra central da ideia. Na apresentação do caso, passe ao plano fechado com o perfil atrás. Volte ao aberto no início da análise.
+2. **Narração**. Abra com o antes de três quartos, com zoom suave de 1,00 a 1,15 se houver espaço. Passe ao perfil no início da segunda oração do gancho longo e retorne ao três quartos no começo da análise. Com gancho curto, reduza as trocas. Prefira a frente se o ângulo de três quartos ocultar a área ou não estiver disponível.
+3. **Tela Dividida**. Comece com o perfil em cima e a profissional embaixo, troque para três quartos na apresentação da queixa. Use o enquadramento automático de cada metade e mantenha a legenda na foto acima da emenda.
+4. **Antes e Depois**. Abra com o par no mesmo ângulo e confirme a ordem. Passe ao fechado na apresentação da queixa e ao plano médio quando a análise começar. Aproxime na palavra que resume o incômodo. Mostre a foto antes da primeira marca.
+5. **Narração com Atendimento**. Pode abrir em três quartos. Apresente o perfil na frase da queixa e use a linha de referência na análise do perfil quando pertinente. Retorne a três quartos antes das regiões frontais. Use clipes de atendimento só quando fornecidos e coerentes com a fala.
+6. **Resultado 2**. Abra com cartão maior de três quartos, mude para o perfil ao apresentar o caso e volte ao plano aberto no início da análise. Reserve clarão e linhas de simetria para quando a fala e a foto de frente os justificarem. Não transfira o zoom de Resultado 1 para este estilo.
+7. **Tela Verde**. Mantenha o rosto centralizado no fundo. A profissional fica grande durante a pergunta, vai para o canto quando apresenta a queixa e sai no início da análise, antes dos desenhos.
+
+O motor aplica os padrões de abertura de Narração e Resultado 1 apenas quando os campos correspondentes não foram definidos. Para respeitar uma escolha diferente de abertura, inclua `"padrao_biblioteca": false` na raiz do mapa. Um zoom explícito em Resultado 1 tem prioridade. Confirme as decisões na prévia.

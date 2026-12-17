@@ -1,0 +1,12 @@
+# Python 3.12 | pip install --no-deps -r requirements.txt
+numpy==1.26.4
+opencv-contrib-python-headless==4.11.0.86
+mediapipe==0.10.21
+protobuf==4.25.9
+pillow==13.0.0
+pillow-heif==1.9.0
+av==19.0.2
+absl-py
+attrs
+flatbuffers
+imageio-ffmpeg
