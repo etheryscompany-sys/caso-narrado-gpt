@@ -23,7 +23,7 @@ PESO_SHA = ("ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb"
 CLI_SHA = "0786d51f739390efe6845aee06f68c0ef9add3114d477d138cf93ea9741252f0"
 NOME = f"Whisper {VARIANTE.title()} multilíngue (whisper.cpp, local)"
 SR = 16000
-VERSAO = "13.1.0"
+VERSAO = "13.1.1"
 
 
 class FalhaVoz(RuntimeError):
