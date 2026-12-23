@@ -28,7 +28,8 @@ import unicodedata
 from pathlib import Path
 
 import cv2
-from comum import salvar_imagem
+from comum import salvar_imagem, ler_pixels
+import conferencia
 import numpy as np
 
 import canto as CA
@@ -222,6 +223,7 @@ class Montador:
         self.midias = ler_json(self.trab / "midias.json")
         self.pontos = ler_json(self.trab / "pontos.json")
         from biblioteca import aplicar
+        conferencia.validar(mapa, self.pal, self.dur, self.midias)
         mapa = aplicar(mapa, self.pal, self.midias)
         self.ajustes = mapa.get("ajustes", {})
         self.fotos, self.clips, self.paineis = {}, {}, {}
@@ -246,7 +248,10 @@ class Montador:
             self._profissional(mapa)
         a = mapa.get("apaga")
         self.apaga = (self._t(a), float(a.get("passo", APAGA_PASSO))) if a else None
+        saida = mapa.get("somem") or {}
+        self.somem = (self._t(saida), float(saida.get("dur", 0))) if saida else None
         self.tracos = self._tracos_par(mapa) if self.par else self._tracos(mapa)
+        conferencia.planejar(self, mapa)
         TR.sem_sobrepor(self.tracos, self.par)   # desenho novo por cima de outro: o de antes sai (tracos.py)
         if self.tipo == "lousa" and self.tracos:
             # 14/12 noite (dono): "mostrou o antes de 45, depois o de perfil, voltou para o de 45, o de perfil, e a
@@ -258,8 +263,7 @@ class Montador:
                          "ao primeiro, onde os desenhos começam). Tire as trocas a mais do mapa (references/lousa.md)."
                          % (n, LOUSA_FOTOS_ATE_DESENHO))
         self.corrige = mapa.get("corrige", [])
-        s = mapa.get("somem") or {}
-        self.somem = None if not s else (self._t(s), float(s.get("dur", 0.0)))  # no modelo somem de um quadro para o outro
+        self.conferencia = conferencia.conferir(self, mapa, d)
         self.logo = self._logo(mapa.get("logo"))
         if self.cartao:
             self._cartao(mapa)
@@ -385,7 +389,7 @@ class Montador:
             elif self.cartao:   # tipo cartao: cada risquinho some sozinho uns segundos depois de pronto
                 fim = t0 + float(tr.get("dur", dur_p)) + float(tr.get("fica", CT.MARCA_FICA))
                 fora = {k: fim for k in range(len(caminhos))}
-            out.append({"t0": t0, "dur": float(tr.get("dur", dur_p)), "curva": tr.get("curva", curva), "cenas": cenas,
+            out.append({"origem": tr, "t0": t0, "dur": float(tr.get("dur", dur_p)), "curva": tr.get("curva", curva), "cenas": cenas,
                         "foto": foto, "caminhos": caminhos, "area": area, "tipo": tipo, "fase": fase, "fora": fora,
                         "tres_q": self.pontos[foto].get("tipo") == "malha"})
         if self.apaga:  # cada risco já desenhado some sozinho, do último para o primeiro (como desfazer)
@@ -405,7 +409,7 @@ class Montador:
     def _logo(self, cfg):
         if not cfg:
             return None
-        im = cv2.imread(str(self.pasta / cfg["arquivo"]), cv2.IMREAD_UNCHANGED)
+        im = ler_pixels(self.pasta / cfg["arquivo"], cv2.IMREAD_UNCHANGED)
         if im is None:
             sys.exit("Não abri o logotipo %s" % cfg["arquivo"])
         if im.shape[2] == 3:
@@ -1467,7 +1471,7 @@ class Montador:
             caminhos, jeito, dur, fica = PA.construir(tr["area"], self.pontos[foto], self.ajustes.get(foto))
             dur = float(tr.get("dur", dur))
             fica = tr.get("fica", fica)
-            out.append({"t0": t0, "dur": dur, "curva": tr.get("curva", "linear" if jeito == "vermelho" else "suave"),
+            out.append({"origem": tr, "t0": t0, "dur": dur, "curva": tr.get("curva", "linear" if jeito == "vermelho" else "suave"),
                         "cenas": cenas, "foto": foto, "caminhos": caminhos, "jeito": jeito, "area": tr["area"],
                         "fim": t0 + dur + float(fica) if fica is not None else 1e9, "fora": {}})
         return out
@@ -1861,7 +1865,8 @@ class Montador:
                 ts += [self.cenas[1]["t0"] + k for k in (0.05, 0.4, 1.7)]
             ts += [0.15, 0.25, self.cenas[0]["t1"] - 0.3]
         for tr in self.tracos:
-            ts.append(tr["t0"] + tr["dur"] + 0.1)
+            ts.append(tr["t0"] + min(0.10, tr["dur"] / 2))
+            ts.append(min(tr["t0"] + tr["dur"] + 0.1, conferencia.limite(self,tr) - 1 / FPS))
             ts += [tf + 0.05 for tf in tr["fora"].values()]
         return sorted({round(min(max(t, 0.0), self.dur - 0.05), 2) for t in ts})
 
@@ -1897,7 +1902,7 @@ def montar_em_partes(m, mapa, trab, total, tempo):
     de `tempo` segundos e diz CONTINUA; a próxima chamada retoma da parte que falta. Devolve (pasta, marcas) quando
     todas estão prontas, senão None."""
     n = int(round(total * FPS))
-    versao = max(q.stat().st_mtime for q in Path(__file__).resolve().parent.glob("*.py"))
+    versao = conferencia.identidade(trab, m.pasta)
     chave = hashlib.sha1(json.dumps([mapa, round(total, 3), versao], sort_keys=True).encode()).hexdigest()[:10]
     pasta = trab / ("partes_" + chave)
     for velha in trab.glob("partes_*"):   # partes de outro mapa ou de outra versão da skill
@@ -1961,7 +1966,17 @@ def main():
     mapa = ler_json(trab / "mapa.json")
     if not mapa:
         sys.exit("Falta %s (o mapa que o ChatGPT escreve; formato em references/mapa.md)." % (trab / "mapa.json"))
+    try:
+        executar_montagem(pasta, trab, mapa, args, ate)
+    finally:
+        CA.fechar_recortes()
+
+
+def executar_montagem(pasta, trab, mapa, args, ate):
     m = Montador(pasta, mapa)
+    if "--conferir" in sys.argv:
+        print(json.dumps(m.conferencia, ensure_ascii=False, indent=2))
+        return
     if "--quadros" in sys.argv:  # quadros inteiros, para ver os traços de perto
         lista = sys.argv[sys.argv.index("--quadros") + 1]
         args = [a for a in args if a != lista]
@@ -1999,7 +2014,7 @@ def main():
                             "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000", "-t", "%.3f" % total, "-movflags", "+faststart", str(saida)])
         if r.returncode != 0:
             sys.exit("O FFmpeg falhou ao juntar as partes do vídeo.")
-        guardados = [(marcas[k], cv2.imread(str(dir_partes / ("c%05d.jpg" % k)))) for k in sorted(marcas)
+        guardados = [(marcas[k], ler_imagem(dir_partes / ("c%05d.jpg" % k))) for k in sorted(marcas)
                      if (dir_partes / ("c%05d.jpg" % k)).exists()]
         conf = saida.with_name("conferir_" + saida.stem.split("_")[-1] + ".jpg")
         folha(guardados, trab / conf.name)

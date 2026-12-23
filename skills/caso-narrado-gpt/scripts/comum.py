@@ -93,7 +93,7 @@ def ffmpeg():
             import imageio_ffmpeg
             exe = imageio_ffmpeg.get_ffmpeg_exe()
         except Exception:
-            sys.exit("FFmpeg não encontrado. Rode as etapas pelo cn.py, que instala o que falta.")
+            sys.exit("FFmpeg não encontrado. Use FFmpeg no ambiente ou imageio-ffmpeg.")
     return exe
 
 
@@ -105,7 +105,10 @@ def ffprobe():
 
 def sondar(caminho):
     """O mesmo dicionário do `ffprobe -show_streams -show_format`, nos campos que a skill usa, lido pelo PyAV."""
-    import av
+    try:
+        import av
+    except ImportError:
+        return sondar_ffmpeg(caminho)
     with av.open(str(caminho)) as c:
         streams = []
         for s in c.streams:
@@ -179,6 +182,16 @@ def fonte(tamanho=LEGENDA_PX, peso=400):
     return f
 
 
+def ler_pixels(caminho, modo):
+    """Igual a imread, inclusive para máscaras e logos em caminhos acentuados."""
+    import cv2, numpy as np
+    try:
+        dados = np.fromfile(str(caminho), dtype=np.uint8)
+        return cv2.imdecode(dados, modo) if dados.size else None
+    except (OSError, cv2.error):
+        return None
+
+
 def ler_imagem(caminho):
     """BGR; aceita caminhos com acento no Windows e HEIC (se a biblioteca estiver instalada)."""
     import cv2
@@ -221,3 +234,36 @@ def salvar_imagem(arquivo, imagem, params=None):
         raise ValueError("Falha ao codificar prévia")
     Path(arquivo).write_bytes(data.tobytes())
     return True
+
+
+def sondar_ffmpeg(caminho):
+    """Leitura local para sessões com FFmpeg e sem ffprobe nem PyAV."""
+    import re
+    from fractions import Fraction
+    proc = subprocess.run([ffmpeg(), "-nostdin", "-hide_banner", "-i", str(Path(caminho).resolve())],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    cab = proc.stderr.decode("utf-8", errors="replace")
+    d = re.search(r"Duration:\s*(\d+):(\d+):([0-9.]+)", cab)
+    if not d:
+        sys.exit("Não consegui ler a duração. Confira o arquivo e se há ffprobe ou PyAV.")
+    dur = int(d[1])*3600 + int(d[2])*60 + float(d[3])
+    streams = []
+    for parte in re.split(r"\n\s*Stream #",cab)[1:]:
+        linha = parte.splitlines()[0]
+        if "Audio:" in linha:
+            streams.append({"codec_type":"audio"})
+        if "Video:" not in linha or "(attached pic)" in linha:
+            continue
+        tam = re.search(r"\b(\d{2,6})x(\d{2,6})\b", linha)
+        if not tam:
+            sys.exit("Não consegui ler a resolução do vídeo com o FFmpeg da conversa.")
+        hz = re.search(r"([\d.]+) fps",linha)
+        fps = Fraction(hz[1] if hz else "30").limit_denominator(1001)
+        rot = re.search(r"(?:rotation of|rotation|rotate)\s*:?\s*(-?[\d.]+)", parte)
+        tr = next((x for x in ("arib-std-b67","smpte2084") if x in linha),"")
+        streams.append(dict(codec_type="video", width=int(tam[1]),height=int(tam[2]),
+            avg_frame_rate=f"{fps.numerator}/{fps.denominator}",color_transfer=tr,
+            side_data_list=[{"rotation":int(round(float(rot[1]))) if rot else 0}]))
+    if not streams:
+        sys.exit("Não encontrei áudio nem vídeo para montar.")
+    return {"streams":streams, "format":{"duration":dur}}

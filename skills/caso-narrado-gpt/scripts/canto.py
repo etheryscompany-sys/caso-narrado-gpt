@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 import cv2
-from comum import salvar_imagem
+from comum import salvar_imagem, ler_pixels
 import numpy as np
 
 from comum import OLHEIRA_RAIO, W
@@ -76,6 +76,19 @@ def _guiado(I, p, r, eps):
 RECORTE_VERSAO = 1   # mudou o jeito de recortar: o recorte guardado é refeito
 
 
+from weakref import WeakSet
+_segmentadores = WeakSet()
+
+
+def fechar_recortes():
+    """Libera os modelos antes do encerramento das threads de inferência."""
+    for obj in list(_segmentadores):
+        if obj.seg is not None:
+            obj.seg.close()
+            obj.seg = None
+    _segmentadores.clear()
+
+
 class Recortador:
     """Separa a pessoa do fundo, quadro a quadro, com o segmentador de várias classes do MediaPipe (cabelo, pele do
     rosto, pele do corpo, roupa). Só o pedaço do quadro que vai aparecer na tela é processado. Entre quadros seguidos
@@ -121,6 +134,7 @@ class Recortador:
                 base_options=mpt.BaseOptions(model_asset_buffer=self.modelo.read_bytes()),
                 output_confidence_masks=True, output_category_mask=False)
             self.seg = vision.ImageSegmenter.create_from_options(op)
+            _segmentadores.add(self)
             self.mp = mp
         return self.seg
 
@@ -143,7 +157,7 @@ class Recortador:
         """Recorte (0..255) do pedaço `rec` do quadro n da fala: do guardado ou calculado agora."""
         arq = (self.pasta / ("%05d_%d_%d_%d_%d.png" % ((n,) + caixa))) if self.pasta is not None else None
         if arq is not None and arq.exists():
-            a8 = cv2.imread(str(arq), cv2.IMREAD_GRAYSCALE)
+            a8 = ler_pixels(arq, cv2.IMREAD_GRAYSCALE)
             if a8 is not None and a8.shape == rec.shape[:2]:
                 self.ant = None   # o próximo calculado recomeça a suavização
                 return a8

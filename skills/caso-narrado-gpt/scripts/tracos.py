@@ -386,6 +386,9 @@ def construir(area, d, ajustes=None, forma=None, estilo=None, fase=None):
     malha = d.get("tipo") == "malha"
     if estilo == "lousa":
         import lousa
+        if malha and area == "bigode" and forma == "triangulo":
+            # O exemplo de Narração da biblioteca usa o triângulo curto mesmo ao descrever a queixa.
+            return lousa.caminhos(area, "triangulo", d, ajustes), "lousa"
         if malha and area in lousa.AREAS:
             return lousa.caminhos(area, fase or "tratamento", d, ajustes), "lousa"
         return reserva(area, d, ajustes, forma, fase, "lousa")

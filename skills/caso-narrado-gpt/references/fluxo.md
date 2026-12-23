@@ -142,7 +142,9 @@ Regras que valem sempre:
 - Use o que a história precisa, não tudo o que veio: se a gravação para antes do tratamento ou do resultado (gravação
   incompleta), o vídeo termina onde a fala termina e você avisa na entrega o que falta gravar.
 
-### 3. Prévia
+### 3. Conferência e prévia
+Execute `cn.py conferir <pasta>` e reveja cada marca de `_cn/conferencia.json` junto com as palavras de `frases.txt`. Veja o início e o último quadro visível. O relatório mede a duração e identifica conflitos. A posição no rosto precisa de conferência visual.
+
 `cn.py previa <pasta>` grava `_cn/previa.jpg` com os momentos que importam (cortes, fusão, cada traço
 pronto, comparativo). **Abra e confira** antes de montar. Para ver um traço de perto:
 `cn.py video <pasta> --quadros 18.6,26.7`. Se um traço não caiu no lugar certo, mova-o com `"ajustes"`

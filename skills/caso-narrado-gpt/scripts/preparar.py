@@ -180,13 +180,16 @@ def hf_home():
 def pasta_do_modelo(modelo):
     """14/12: no servidor o preparo baixa o modelo em partes que retomam, numa pasta própria (baixar.py)."""
     for p in (CASA/"modelos"/modelo, CASA/"modelos"/("faster-whisper-"+modelo)):
-        if (p/"model.bin").is_file() and (p/"config.json").is_file():
+        if all((p/arq).is_file() for arq in ("model.bin","config.json","tokenizer.json")):
             return str(p)
     return modelo
 
 
 def baixado(modelo):
-    return pasta_do_modelo(modelo) != modelo or any((hf_home() / "hub").glob("models--*--faster-whisper-%s" % modelo))
+    if pasta_do_modelo(modelo) != modelo:
+        return True
+    return any(all((p / arq).is_file() for arq in ("model.bin", "config.json","tokenizer.json"))
+               for p in (hf_home()/"hub").glob("models--*--faster-whisper-%s/snapshots/*" % modelo))
 
 
 def escolher_modelo():

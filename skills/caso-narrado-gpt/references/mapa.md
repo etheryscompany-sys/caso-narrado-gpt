@@ -33,6 +33,13 @@ Tudo é preso às **palavras numeradas** de `_cn/frases.txt` (`[54]queixo` → `
 
 Leia `biblioteca.md`. Nos sete tipos, calcule o mapa após cortar a 1,1×. No cartão de Resultado 1, omitir zoom ativa o cálculo pela fala. Para travar uma abertura explicitamente solicitada use `"padrao_biblioteca":false` na raiz do mapa.
 
+## Conferência das marcas
+
+- Identifique na fala já cortada o papel da região (`"fase": "queixa"` ou `"fase": "tratamento"`). Registre em `em` o índice da palavra e em `palavra` o texto dela. O motor confere os dois para detectar índices antigos. Para uma expressão de mais de uma palavra, `desde` é o índice da primeira palavra daquela expressão. A marca pode começar até 0,40 s antes da palavra principal, apenas dentro dessa expressão e da foto correta, quando for preciso para completar o desenho. Sem expressão anterior, omita `desde`. Um `antes_s` explícito tem prioridade.
+- Exemplo didático para uma fala que tenha `[14]falta [15]de [16]contorno` na transcrição atual. Use `{"area":"mandibula","fase":"queixa","em":16,"palavra":"contorno","desde":14}`. Os índices mudam a cada gravação.
+- `cn.py conferir <pasta>` gera `_cn/conferencia.json` antes da montagem. Confira a imagem, o início, a conclusão e os quadros inteiros que sobram antes da saída. A conta considera a velocidade da fala, a troca de foto e o desaparecimento de traços sobrepostos. Quatro quadros são uma margem técnica mínima. Dê mais tempo de leitura sempre que a fala permitir. Se faltar espaço, retire cortes opcionais, estenda a cena correta ou use o começo real da expressão. Nunca force uma duração minúscula. Se a fala terminar cedo, explique o limite.
+- Para rever uma região, use `cn.py video <pasta> --quadros 3.2,3.8` com os tempos indicados no relatório. Confira a posição na foto real. Se o corte mudar, refaça os vínculos com as palavras antes de exportar.
+
 ## cenas
 - `em` (palavra) ou `t` (segundos): onde a cena começa. A primeira começa em 0. O corte cai 0,08 s depois da palavra.
 - `midia`: nome do arquivo em `midia/`, foto ou clipe. Clipe aceita `"inicio"` (segundo do clipe em que começa).

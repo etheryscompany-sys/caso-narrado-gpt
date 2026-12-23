@@ -15,3 +15,7 @@
 - **Caso Serif Italic** (`assets/CasoSerif-Italic.ttf`, o itálico do tipo simetria): versão modificada da Newsreader Italic (Production Type), fixada no corte de título (tamanho óptico 72, peso 500) e estreitada para 80% da largura. Continua sob a SIL OFL 1.1 (`assets/OFL-Newsreader.txt`); a Newsreader não tem nome reservado, mas a versão modificada leva outro nome para não ser confundida com a original.
 - `assets/camera_mao.json`: números do movimento de câmera (deslize, giro, escala) medidos no fundo do vídeo de estudo, quadro a quadro. Só números: nenhuma imagem, voz ou texto do vídeo.
 - `scripts/alvo.py`, o enquadramento pelo rosto e o traço tracejado: copiados da skill antes-depois (mesmo autor).
+
+## Componentes opcionais para Linux
+
+Veja as versões, fontes e licenças em `offline/LEIA-ME.md`. O arquivo inclui os avisos de licença das bibliotecas de apoio ao detector e ao recorte.

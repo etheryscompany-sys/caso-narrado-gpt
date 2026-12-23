@@ -27,6 +27,11 @@ def aplicar(mapa, palavras, midias):
     cenas = mapa["cenas"]
     g = cenas[0]
     tipo = mapa.get("tipo", "perfil")
+    if tipo == "canto" and mapa.get("profissional"):
+        abertura = mapa["profissional"][0]
+        if abertura.get("em") == 0 and abertura.get("modo") == "grande" and "t" not in abertura:
+            # Uma pausa antes da primeira palavra não deve revelar a foto sozinha por alguns quadros.
+            abertura["t"] = 0.0
     if tipo == "cartao" and g.get("cartao") and "zoom" not in g:
         prox = cenas[1] if len(cenas)>1 else {}
         fim = int(prox.get("em",len(palavras)))
