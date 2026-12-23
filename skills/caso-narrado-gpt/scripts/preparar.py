@@ -201,19 +201,55 @@ def escolher_modelo():
     return "large-v3-turbo" if memoria_gb() >= 7.5 and (os.cpu_count() or 2) >= 4 else "small"
 
 
-def transcrever(wav, termos=""):
-    try:
-        from faster_whisper import WhisperModel
-    except ImportError:
-        sys.exit("Transcrição automática indisponível. Use tempos.json com palavras cronometradas.")
-    import numpy as np
+def motor_local():
+    # Só tenta modelos já presentes. Falta de cache ou biblioteca não gera pedidos de rede.
+    import importlib.util
     modelo = escolher_modelo()
-    if not baixado(modelo):
-        sys.exit("Modelo de voz indisponível. Use tempos.json ou prepare o modelo antes da montagem.")
+    if not baixado(modelo) or importlib.util.find_spec("faster_whisper") is None:
+        return None
+    from faster_whisper import WhisperModel
+    pasta = pasta_do_modelo(modelo)
+    if pasta == modelo:
+        candidatos = (hf_home() / "hub").glob("models--*--faster-whisper-%s/snapshots/*" % modelo)
+        pasta = next(str(p) for p in candidatos if all((p / a).is_file()
+                     for a in ("model.bin", "config.json", "tokenizer.json")))
+    return modelo, WhisperModel(pasta, device="cpu", compute_type="int8", local_files_only=True)
+
+
+def operar_voz(wav=None, termos="", refazer=False):
+    import voz
+    try:
+        local = motor_local()
+        if local:
+            modelo, m = local
+            if wav is None:
+                import numpy as np
+                segs, _ = m.transcribe(np.zeros(16000, dtype=np.float32), language="pt",
+                                       word_timestamps=True, vad_filter=True)
+                list(segs)
+                return "Whisper " + modelo + " (faster-whisper local)"
+            resultado = transcrever_local(wav, termos, modelo, m)
+            if resultado[0]:
+                return resultado
+    except (ImportError, OSError, RuntimeError, ValueError, TypeError, StopIteration, KeyError) as exc:
+        print("Não foi possível usar o modelo em cache (%s). Testando o do ZIP." % type(exc).__name__, flush=True)
+    try:
+        if wav is None:
+            return voz.diagnostico()
+        return voz.transcrever(wav, termos, pedacos_de_voz, refazer)
+    except (OSError, voz.FalhaVoz) as exc:
+        sys.exit("Transcrição indisponível nesta sessão. %s Não invente tempos." % exc)
+
+
+def transcrever(wav, termos="", refazer=False):
+    return operar_voz(wav, termos, refazer)
+
+
+def transcrever_local(wav, termos, modelo, m):
+    import numpy as np
     with wave.open(str(wav)) as f:
         audio = np.frombuffer(f.readframes(f.getnframes()), np.int16).astype(np.float32) / 32768
     print("Transcrevendo com %s..." % modelo, flush=True)
-    m = WhisperModel(pasta_do_modelo(modelo), device="cpu", compute_type="int8", local_files_only=True)
     prompt = "Narração de um caso de harmonização facial. " + TERMOS_ROSTO + (", " + termos if termos else "") + "."
     pedacos = pedacos_de_voz(audio)
     if pedacos is None:  # narração limpa: de uma vez, como sempre
@@ -611,7 +647,7 @@ def main():
                     sys.exit("Confira a palavra de índice %d em tempos.json." % i)
                 palavras.append(dict(w=txt, s=ini, e=fim, p=1.0))
         else:
-            palavras, motor = transcrever(wav, termos)
+            palavras, motor = transcrever(wav, termos, refazer)
         if not palavras:
             sys.exit("Nenhuma palavra reconhecida. Confira o áudio da narração.")
         if refazer:

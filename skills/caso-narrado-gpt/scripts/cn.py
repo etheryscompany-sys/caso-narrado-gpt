@@ -33,16 +33,12 @@ def diagnostico():
         w,h,_,dur,audio = info_video(teste)
         if (w,h)!=(32,32) or not audio or dur<=0:
             sys.exit("Falha ao verificar vídeo e áudio.")
-    from preparar import escolher_modelo, baixado
-    print("Análise de Caso GPT 13.0.0. Detector, recorte e MP4 com áudio testados.")
-    if importlib.util.find_spec("faster_whisper") and baixado(escolher_modelo()):
-        try:
-            from faster_whisper import WhisperModel
-            print("Transcrição local disponível com", escolher_modelo(), "para testar com a gravação.")
-            return
-        except (ImportError, OSError):
-            pass
-    print("Sem transcrição automática. Para sincronizar, use tempos.json com palavras cronometradas.")
+    from preparar import operar_voz
+    from voz import VERSAO
+    print(f"Análise de Caso GPT {VERSAO}. Detector, recorte e MP4 com áudio testados.", flush=True)
+    motor = operar_voz()
+    print(f"PRONTO. Transcrição automática testada com {motor}.")
+
 
 def executar():
     import offline, tempfile
@@ -66,7 +62,9 @@ def main():
         diagnostico()
         return
     if etapa=="transcricao":
-        arquivo,args="preparar",["--baixar-modelo"]
+        from preparar import operar_voz
+        print("Transcrição automática testada com", operar_voz())
+        return
     else:
         if not args: sys.exit("Indique a pasta do caso.")
         if etapa in ("preparar","cortar","perfil"): arquivo=etapa

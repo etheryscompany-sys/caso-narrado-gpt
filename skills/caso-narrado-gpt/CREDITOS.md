@@ -1,7 +1,7 @@
 # Créditos
 
 - **EB Garamond** (fonte da legenda): Georg Duffner, Octavio Pardo e colaboradores. Licença SIL Open Font License 1.1 (permite uso e venda). Texto da licença em `assets/OFL-EBGaramond.txt`.
-- **faster-whisper / large-v3-turbo** (transcrição, roda no computador da pessoa): MIT.
+- **Whisper** da OpenAI, **whisper.cpp** e musl para transcrição dentro da sessão. Licenças e origem em `offline/LEIA-ME.md`. O suporte opcional a faster-whisper preserva os modelos locais disponíveis.
 - **OpenCV, NumPy, Pillow, pillow-heif**: Apache-2.0 / BSD / HPND / BSD.
 - **FFmpeg**: usado como programa externo (a pessoa já o tem ou a skill o instala).
 - O achador de perfil (`scripts/perfil.py`) e o desenho dos traços (`scripts/tracos.py`) são código próprio desta skill.

@@ -70,6 +70,10 @@ Leia antes de decidir: `references/conceito.md` (o que cada elemento faz e quand
 ## Etapas
 
 ### 1. Preparar
+Antes de receber as mídias, execute `python scripts/cn.py diagnostico`. A voz é processada na sessão, com o modelo do ZIP ou um modelo compatível já disponível. A etapa preparar também funciona diretamente. Para uma gravação longa, repita o comando ao ler CONTINUA. A transcrição parcial fica em _cn e é retomada pelo áudio e pelos parâmetros da sessão. Não edite o arquivo de progresso. Não corte nem monte com frases parciais.
+
+Transcreva o material do caso do zero em pasta nova. Só use `tempos.json` se a pessoa já tiver fornecido expressamente os tempos reais da gravação. Confira a ortografia, as palavras agrupadas, as pausas e principalmente o termo que aciona cada marca. Em caso de dúvida, ouça o original e rode `cn.py ouvir` no trecho. Corrija apenas a legenda e confira a sincronização antes de entregar.
+
 `cn.py preparar <pasta>` – ouve a narração (tempo de cada palavra), padroniza os clipes (1080×1920, 30 fps),
 acha o rosto de perfil nas fotos de perfil (pela silhueta: nariz, lábios, queixo), os pontos do rosto nas demais fotos e,
 em cada vídeo, o quadro mais parado com o rosto de 3/4 (`<vídeo>_parado.jpg`, para a fase 2). Sai `_cn/frases.txt`: cada frase com cada
