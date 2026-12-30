@@ -13,7 +13,7 @@ Este é o pacote usado na biblioteca. Ele inclui o Whisper Small para transcreve
 3. Toque em **+**, escolha **Arquivos** e anexe o ZIP inteiro da pasta **Downloads**. Envie a mensagem abaixo.
 4. Aguarde a confirmação antes de enviar a narração e as fotos autorizadas.
 
-> Quero usar a skill Análise de Caso. Se faltar o ZIP, peça o anexo. Extraia o ZIP, siga o SKILL.md e me avise conforme avançar, sem detalhes técnicos.
+> Quero criar um vídeo com a Análise de Caso. Se faltar o ZIP, peça o anexo. Extraia e siga o SKILL.md. Teste sem downloads e me avise sem detalhes técnicos.
 
 Se o navegador descompactar o arquivo, baixe novamente e selecione o ZIP pelo botão **+**, sem abri-lo. Não é preciso instalar programas no celular.
 
