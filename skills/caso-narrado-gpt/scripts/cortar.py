@@ -201,8 +201,13 @@ def segmentos(palavras, ficam, tirar, rms, pausa_max):
             if k0 > 0 and a + k1 < b and (k1 - k0) * 0.01 > pausa_max:
                 j0, j1 = pausa_de_verdade(a + k0, a + k1, int(ini / 0.01), b, s)
                 t0, t1 = j0 * 0.01, j1 * 0.01
-                picados.append(dict(s, ini=ini, fim=t0 + PAUSA_FICA[0], fim_forte=t0 + PAUSA_FICA[0], visivel=vis))
-                ini, vis = t1 - PAUSA_FICA[1], False
+                # Em uma enumeração mantenha o respiro entre itens. Só dentro da mesma tomada.
+                cauda, entrada = PAUSA_FICA
+                anterior = next((p for p in reversed(palavras[s["p0"]:s["p1"]+1]) if p["s"] < t0), None)
+                if anterior and anterior["w"].endswith((",", ";", ":")) and t1-t0 > .55:
+                    cauda, entrada = .15, .24
+                picados.append(dict(s, ini=ini, fim=t0 + cauda, fim_forte=t0 + cauda, visivel=vis))
+                ini, vis = t1 - entrada, False
         picados.append(dict(s, ini=ini, visivel=vis))
     # 14/12: pedaço entre duas pausas longas sem palavra nenhuma (estalo, respiração, barulho, conversa que o
     # transcritor não pegou) sai: na v01 um estalo no meio da pausa de 3 s deixou 0,3 s dela pensando entre dois cortes.

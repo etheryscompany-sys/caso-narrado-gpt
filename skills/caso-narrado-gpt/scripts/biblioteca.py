@@ -53,7 +53,45 @@ def troca_perfil(mapa, pal, midias):
                   if (pal[i-1]["w"].endswith((",", "…", ";")) or pal[i]["s"] - pal[i-1]["e"] >= .2)
                   and pal[0]["s"] + 2 <= pal[i]["s"] <= pal[fim-1]["e"] - 1]
         if opcoes:
-            b["em"] = min(opcoes, key=lambda i: abs(pal[i]["s"]-meio))
+            i = min(opcoes, key=lambda i: abs(pal[i]["s"]-meio))
+            # Em "percebe que...", não cortar o ataque curto do verbo.
+            if (i+1 < fim and pal[i+1]["w"].casefold()=="que"
+                    and pal[i+1]["s"]-pal[i]["s"] <= .35):
+                i += 1
+                b["antes_s"] = -min(.12, (pal[i]["e"]-pal[i]["s"])*.6)
+            b["em"] = i
+        if not c.get("entra"):
+            c["antes_s"] = .03
+
+
+def passagem_analise(mapa, pal):
+    """Acerta a passagem de apresentação para análise, respeitando tempos manuais."""
+    tipo = mapa.get("tipo")
+    cenas = mapa["cenas"]
+    if tipo == "canto":
+        for it in mapa.get("profissional", []):
+            k = it.get("em")
+            if (it.get("modo") == "sai" and "t" not in it and isinstance(k,int) and 1 < k < len(pal)
+                    and pal[k-1]["w"].casefold() in {"e","mas"} and pal[k-1]["s"] - pal[k-2]["e"] >= .18):
+                it["t"] = max(pal[k-2]["e"], pal[k-1]["s"]-.03)
+    if tipo not in ("par","cartao","simetria"):
+        return
+    for a,b in zip(cenas, cenas[1:]):
+        if (a.get("fala")=="fechado" and b.get("fala") in ("aberto","meio")
+                and "em" in b and not ({"t","antes_s","entra"} & b.keys())):
+            b["antes_s"] = .03
+    if tipo == "simetria":
+        marcas = [m for m in mapa.get("tracos",[]) if "em" in m]
+        if not marcas:
+            return
+        primeira = min(marcas,key=lambda m:m["em"])
+        if primeira.get("fase") != "queixa":
+            return
+        for a,b in zip(cenas,cenas[1:]):
+            if (a.get("fala") and b.get("midia") and b.get("entra")=="clarao"
+                    and "em" in b and b["em"] <= primeira["em"]
+                    and not any("em" in c and b["em"]<c["em"]<=primeira["em"] for c in cenas)):
+                b.pop("entra")
 
 
 def aplicar(mapa, palavras, midias):
@@ -62,6 +100,7 @@ def aplicar(mapa, palavras, midias):
         return mapa
     mapa = deepcopy(mapa)
     troca_perfil(mapa, palavras, midias)
+    passagem_analise(mapa, palavras)
     cenas = mapa["cenas"]
     g = cenas[0]
     tipo = mapa.get("tipo", "perfil")

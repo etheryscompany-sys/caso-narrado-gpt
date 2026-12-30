@@ -40,6 +40,26 @@ class Trocas(unittest.TestCase):
         self.assertEqual(self.novo(),[0,2,9])
 
 
+class Passagem(unittest.TestCase):
+    def test_corte(self):
+        p = [dict(s=i,e=i+.5,w="uma") for i in range(6)]
+        m = dict(tipo="simetria",cenas=[dict(em=0,fala="fechado"),dict(em=1,fala="aberto"),
+               dict(em=2,midia="a",entra="clarao")], tracos=[dict(em=3,fase="queixa")])
+        novo = biblioteca.aplicar(m,p,{})
+        self.assertNotIn("entra",novo["cenas"][2])
+        self.assertGreater(novo["cenas"][1]["antes_s"],0)
+        m["tracos"][0]["fase"]="tratamento"
+        self.assertEqual("clarao",biblioteca.aplicar(m,p,{})["cenas"][2]["entra"])
+        m["tracos"][0]["fase"]="queixa"
+        m["padrao_biblioteca"]=False
+        self.assertEqual(m,biblioteca.aplicar(m,p,{}))
+    def test_conjuncao(self):
+        p = [dict(w="caso,",s=0,e=1),dict(w="e",s=1.3,e=1.4),dict(w="então",s=1.4,e=2)]
+        m = dict(tipo="canto",cenas=[dict(em=0)],profissional=[dict(em=2,modo="sai")])
+        self.assertAlmostEqual(1.27,biblioteca.aplicar(m,p,{})["profissional"][0]["t"])
+        m["profissional"][0]["t"]=1.2
+        self.assertEqual(1.2,biblioteca.aplicar(m,p,{})["profissional"][0]["t"])
+
 class Marcas(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

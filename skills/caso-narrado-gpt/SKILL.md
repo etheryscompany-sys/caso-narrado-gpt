@@ -2,7 +2,7 @@
 name: caso-narrado-gpt
 description: Monte ou revise um vídeo vertical de Análise de Caso com narração, marcações faciais sincronizadas, legendas e fotos ou clipes de antes e depois. Use também para escolher um dos sete estilos da biblioteca e verificar se a conversa permite a montagem.
 metadata:
-  version: "13.2.2"
+  version: "13.2.3"
 ---
 
 # Análise de Caso
