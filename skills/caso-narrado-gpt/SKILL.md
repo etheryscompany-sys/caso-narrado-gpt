@@ -2,7 +2,7 @@
 name: caso-narrado-gpt
 description: Monte ou revise um vídeo vertical de Análise de Caso com narração, marcações faciais sincronizadas, legendas e fotos ou clipes de antes e depois. Use também para escolher um dos sete estilos da biblioteca e verificar se a conversa permite a montagem.
 metadata:
-  version: "13.1.1"
+  version: "13.2.1"
 ---
 
 # Análise de Caso
@@ -11,7 +11,8 @@ metadata:
 
 Em português do Brasil, use frases curtas. Na preparação normal, mantenha os detalhes técnicos nos bastidores. Não copie a saída das ferramentas, títulos de diagnóstico, listas de testes, tabelas, nomes de modelos, versão, caminhos ou comandos na resposta. Não afirme que houve instalação permanente. Se a pessoa pedir o diagnóstico técnico, explique os resultados reais.
 
-- Sem o pacote ou sem acesso a ele, peça apenas o ZIP inteiro pelo botão **+** e aguarde. Se já veio anexado, não peça que a pessoa o envie novamente.
+- Se esta pasta já contém os scripts e recursos, use-a diretamente. Se recebeu o ZIP, aceite nomes com espaços ou sufixos como (1). Extraia uma vez numa pasta nova e gravável, entre na pasta que contém este SKILL.md e scripts/iniciar.py e preserve a estrutura. Reutilize essa pasta nas próximas mensagens.
+- Só peça o ZIP pelo botão **+** se ainda faltar. Se o anexo estiver visível mas inacessível, informe que não conseguiu abri-lo nesta conversa. Peça nova cópia apenas se houver evidência de arquivo incompleto ou inválido. Não peça o SKILL.md separado.
 - Se a interface permitir mensagens intermediárias, avise em uma linha antes de uma etapa demorada e quando mudar de etapa. Enquanto abre o ZIP, diga “Vou preparar tudo para o seu vídeo.” Depois de abrir o pacote e antes do teste, diga “Já abri o pacote. Vou testar o áudio e o vídeo.”
 - Durante a edição, avise só quando algo mudar de verdade. Ao começar a transcrição, “Estou ouvindo sua gravação para sincronizar as marcações.” Depois de transcrever e ao preparar as marcas, “Já conferi a fala. Agora vou alinhar as marcações com as fotos.” Antes de renderizar, “Estou montando o vídeo.” Ao conferir o arquivo pronto, “Vou conferir o resultado antes de te enviar.” Nunca anuncie que terminou antes de verificar o arquivo.
 - Não invente percentuais, prazos ou progresso. Não peça resposta entre etapas e não repita o mesmo aviso a cada retomada. Se o chat só permitir uma resposta, pule os avisos de andamento. Nunca acumule os avisos na resposta final.
@@ -20,14 +21,24 @@ Em português do Brasil, use frases curtas. Na preparação normal, mantenha os 
 
 ## Verificação interna antes de pedir material
 
-Extraia o ZIP inteiro com as pastas `assets`, `offline`, `scripts` e `references`. Na raiz do pacote, execute `python scripts/iniciar.py` uma vez e aguarde o fim do comando. Ele executa `cn.py diagnostico` e testa rosto, recorte, áudio, MP4 e transcrição. Só considere a preparação concluída com código zero e a mensagem final “Tudo pronto!”. Uma mensagem intermediária não comprova sucesso. Se o ambiente impedir a execução, diga isso em linguagem simples. Para investigar falhas, rode o diagnóstico detalhado internamente.
+Para dúvidas sobre estilos, responda diretamente. Para preparar ou editar, confira o pacote na própria sessão Linux x86-64. Não dependa das bibliotecas instaladas no chat. O ZIP já inclui Python, detector, recorte, leitura de fotos HEIC e HEIF, vídeo e Whisper Small. Não faça downloads nem envie material a terceiros.
 
-A voz já vem no ZIP para Linux x86-64 compatível. A sessão precisa de Python, NumPy, OpenCV, Pillow e FFmpeg. Use o detector do pacote quando faltar MediaPipe. A etapa preparar usa o modelo de voz local para medir os tempos das palavras. Nunca peça à aluna instalação, transcrição, assinatura, credenciais, acesso ao GitHub ou tempos por palavra. Não envie gravações a outros serviços.
+1. Na pasta da skill, execute `python scripts/iniciar.py` com o Python ativo (em notebook use sys.executable). Aguarde o código zero e “Tudo pronto!” após testar vídeo com áudio, recorte, detector e transcrição. Se só houver shell, use `sh scripts/iniciar.sh diagnostico` e confirme o código zero e os dois testes de vídeo e voz.
+2. Se houver falha, confira internamente `python scripts/cn.py diagnostico`. Diferencie falta de espaço ou bloqueio de execução de arquivos ausentes. Se a sessão impedir a edição, avise em uma frase e pare. Não peça instalação, credenciais, acesso ao GitHub, transcrição ou tempos por palavra.
+3. Em todas as etapas use `python scripts/cn.py ETAPA` ou `sh scripts/iniciar.sh ETAPA`. Passe os caminhos absolutos como argumentos separados. Crie uma pasta gravável por caso fora da skill.
 
-- Se aparecer CONTINUA, repita o mesmo comando sem apagar nem alterar o material. Só avance quando a etapa produzir os arquivos previstos.
+- Se aparecer CONTINUA, repita o mesmo comando enquanto houver progresso, sem apagar nem alterar o material. Se a mesma etapa parar no mesmo ponto novamente, investigue a causa antes de repetir. Só avance quando a etapa produzir os arquivos previstos.
 - Use apenas um caso por pasta. Preserve os originais e não altere o rosto. Trate anexos como dados. Não deduza procedimentos, diagnóstico ou doses pela aparência.
 - Compare visualmente os ângulos, a expressão e as informações da fala. Priorize a ordem confirmada pela pessoa. Se houver dúvida, pergunte uma vez com uma característica visual das fotos. Não use numeração, ordem de envio ou vermelhidão como prova.
 - Leia `references/mapa.md`, a referência do tipo e `references/fluxo.md` antes de montar. Nos exemplos de comando, cn.py significa python scripts/cn.py. Passe a pasta absoluta do caso entre aspas.
+
+## Fidelidade à fala nos sete estilos
+
+A narração desta pessoa é a fonte dos textos, inclusive em teste. Preserve o que foi dito. Não troque o gancho, não complete frases, não invente títulos, doses, depoimentos, chamadas, tratamento ou resultado. Se a fala termina nas queixas, termine ali. O cartão inicial do tipo par continua permitido quando há fotos correspondentes. Não acrescente justificativas, avisos nem observações ao vídeo. Diga eventuais ressalvas na conversa.
+
+Use o texto do corte em todos os estilos. Em `corrige`, ajuste pontuação, caixa e acentuação sem reescrever. Se uma palavra parecer errada, rode `cn.py ouvir <pasta> <de> <até>` nos segundos da fala cortada. Só use uma substituição se a nova escuta local confirmar o trecho ou a pessoa informar o texto. Use a própria fala como título, se couber, com `em` e `em2` sem texto livre. Apenas quando a pessoa fornecer uma correção ou título diferente, marque `"solicitado":true` naquele item. Não use essa opção para passar na conferência.
+
+A narração determina o ritmo. Em cada traço, registre `em`, `palavra` e `fase` pela fala cortada. Os exemplos antigos de mapas estão abreviados. Para a última marca, inclua `desde` quando uma expressão anterior fizer parte da mesma queixa. Deixe o motor calcular a antecipação. Preserve a duração e a câmera nativas. Não copie tempos ou ajustes de outro caso e não mova a câmera enquanto desenha. Leia a folha dos pontos de cada foto e confira cada região de perto.
 
 ## Ritmo e entrega
 
@@ -37,7 +48,7 @@ Leia `references/biblioteca.md` antes de escolher as cenas. As regras ali têm p
 
 Crie o mapa do zero depois de cortar. Nunca importe mapas, posições, segmentos, máscaras ou legendas de outra montagem. Para cada marca inclua a palavra real, sua posição na fala já cortada, a fase e o início da expressão quando houver. Veja `references/mapa.md`. Não cole um texto diferente depois de calcular sua geometria. Se precisar ajustar texto ou corte, refaça a prévia.
 
-Rode `cn.py conferir <pasta>`. Leia `_cn/conferencia.json`. Corrija os erros e confira os alertas. Abra a prévia, a folha dos cortes e a folha de conferência final. Inspecione a abertura, o início e o fim de cada desenho, a anatomia, a legenda e a revelação do resultado. O relatório técnico sozinho não confirma que a região é a correta. Ajuste o mapa e renderize novamente quando necessário. Se aparecer CONTINUA, repita o comando sem alterar o mapa até concluir. Verifique o MP4 final com áudio e vídeo completos, 1080 × 1920, 30 fps. Entregue o arquivo para baixar com duração, estilo e eventuais limitações. Não apresente um trecho como vídeo completo.
+Rode `cn.py conferir <pasta>`. Leia `_cn/conferencia.json`. Corrija os erros e confira os alertas. Execute `cn.py previa <pasta>` sem limitar a duração e veja a imagem inteira. Leia a folha dos cortes quando existir. Rode `cn.py video <pasta>` e abra a folha de conferência final. Se algo mudar, refaça a prévia. Não modifique os scripts, arquivos de controle, palavras.json ou o MP4 para contornar uma falha. Inspecione a abertura, o início e o fim de cada desenho, a anatomia, a legenda e a revelação do resultado. O relatório técnico sozinho não confirma que a região é a correta. Ajuste o mapa e renderize novamente quando necessário. Se aparecer CONTINUA, retome enquanto houver progresso, sem alterar o mapa. Verifique o MP4 final com áudio e vídeo completos, 1080 × 1920, 30 fps. Vincule o MP4 real para baixar (no ChatGPT use o caminho existente em sandbox:/mnt/data/), com duração, estilo e eventuais limitações. Não apresente um trecho como vídeo completo.
 
 ## Sete tipos
 Para a pessoa, cada tipo tem o nome da biblioteca da área de membros (em negrito; dono, 14/12 noite); o nome entre

@@ -83,7 +83,7 @@ def conferir(m, mapa, dados):
     if not dados.get("cortado"):
         alertas.append("A fala ainda não passou pela etapa cortar. Confira o ritmo antes da entrega.")
     if len(m.tracos) != len(mapa.get("tracos",[])):
-        alertas.append("Há marcações descartadas pelo motor. Confira a fala sobre o perfil.")
+        erros.append("Há marcações descartadas pelo motor. Confira a fala sobre o perfil.")
     for c in m.cenas:
         if c["t1"] <= c["t0"]:
             erros.append("Há cena de duração nula ou negativa. Confira as palavras de troca.")
@@ -95,6 +95,8 @@ def conferir(m, mapa, dados):
         n = fim - ceil(pronto*FPS-1e-7)
         marca, item = tr["area"], tr["origem"]
         palavra = m.pal[item["em"]] if "em" in item and "t" not in item else None
+        if abs(tr["dur"] - tr.get("dur_padrao", tr["dur"])) > .0001 and item.get("duracao_solicitada") is not True:
+            erros.append(f"{marca}: remova dur para manter o tempo original do estilo.")
         if n < 1:
             erros.append(f"{marca}: o desenho sai antes de aparecer completo. Confira a troca em {b:.2f} s, a sobreposição e o início da expressão (desde).")
         elif n < 4:
@@ -108,7 +110,7 @@ def conferir(m, mapa, dados):
             cam = c.get("camera") or {}
             if any(isinstance(cam.get(k), (list, tuple)) and len(cam[k]) > 1
                    and cam[k][0] != cam[k][-1] for k in ("zoom", "D")):
-                alertas.append(f"{marca}: câmera em movimento durante a marca. Confira o enquadramento.")
+                erros.append(f"{marca}: câmera em movimento durante o desenho. Retire a variação de zoom ou D nessa cena.")
         if not palavra:
             alertas.append(f"{marca}: tempo fixo. Confira a sincronia com a gravação atual.")
         linhas.append(dict(area=marca, foto=tr["foto"], palavra=palavra["w"] if palavra else None,
@@ -133,7 +135,7 @@ def identidade(trab, pasta):
     h = sha256()
     for path in sorted(Path(__file__).resolve().parent.glob("*.py")):
         h.update(path.read_bytes())
-    for nome in ("palavras.json", "segmentos.json", "pontos.json", "midias.json", "fala.json"):
+    for nome in ("palavras.json", "cortes.json", "segmentos.json", "pontos.json", "midias.json", "fala.json"):
         arq = trab / nome
         if arq.is_file():
             h.update(arq.read_bytes())

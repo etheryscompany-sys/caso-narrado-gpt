@@ -20,6 +20,8 @@ Use a narração real e o material de cada aluna. Nunca copie índices de palavr
 O motor aplica os padrões de abertura de Narração, Tela Verde e Resultado 1 apenas quando os campos correspondentes não foram definidos. Para respeitar uma escolha diferente de abertura, inclua `"padrao_biblioteca": false` na raiz do mapa. Um zoom explícito em Resultado 1 tem prioridade. Confirme as decisões na prévia.
 
 ## Conferência no vídeo final
+
+O motor exige a prévia completa do mesmo mapa, roteiro cortado, fotos e pontos. A prévia confirma a versão dos arquivos. A posição anatômica ainda depende de revisão visual. Ao corrigir o mapa, execute conferir, previa e video novamente. A troca de mídia exige uma nova pasta e uma nova preparação.
 - Use a narração e as mídias deste caso. Preserve as fontes, o recorte, os desenhos e as transições do tipo escolhido. O cartão com o par de fotos na abertura de Antes e Depois é intencional quando há fotos do mesmo ângulo. Isso não autoriza anunciar uma conclusão que não foi narrada.
 - Confira o quadro zero, todas as mudanças de plano, as entradas e saídas de cada marca e o último quadro. Verifique se os textos cabem, se o rosto permanece visível e se a câmera permanece estável enquanto desenha. No modo de comparação, use as duas montagens completas em velocidade normal, alinhadas pela fala, com apenas uma faixa audível. Informe o que teve de adaptar.
 - Se precisar rever uma etapa, preserve a fala bruta. Ao substituir mídia, prepare outra pasta. Cada resultado deve ser gerado pelos scripts do pacote, sem editar o MP4 exportado para disfarçar divergências.

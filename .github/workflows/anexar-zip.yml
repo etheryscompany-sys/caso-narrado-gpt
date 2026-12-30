@@ -1,0 +1,45 @@
+name: Anexar ZIP verificado ao lançamento
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: Tag do lançamento em rascunho
+        required: true
+        type: string
+      sha256:
+        description: SHA-256 do arquivo aprovado
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  anexar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Obter os arquivos públicos desta revisão
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Montar e verificar o pacote completo
+        env:
+          HASH: ${{ inputs.sha256 }}
+        run: |
+          set -eu
+          [[ "$HASH" =~ ^[a-f0-9]{64}$ ]]
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/anterior.zip" https://github.com/etheryscompany-sys/caso-narrado-gpt/releases/download/v13.1.1/caso-narrado-gpt.zip
+          unzip -p "$RUNNER_TEMP/anterior.zip" caso-narrado-gpt/offline/ggml-small-q5_1.bin > "$RUNNER_TEMP/ggml-small-q5_1.bin"
+          python3 tools/empacotar.py --modelo "$RUNNER_TEMP/ggml-small-q5_1.bin" "$RUNNER_TEMP/caso-narrado-gpt.zip"
+          cd "$RUNNER_TEMP"
+          echo "$HASH  caso-narrado-gpt.zip" | sha256sum --check
+          unzip -tq caso-narrado-gpt.zip
+      - name: Anexar sem substituir arquivos ou publicar o rascunho
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSAO: ${{ inputs.versao }}
+        run: |
+          set -eu
+          [[ "$VERSAO" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh release view "$VERSAO" -R "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')" = true
+          gh release upload "$VERSAO" "$RUNNER_TEMP/caso-narrado-gpt.zip" -R "$GITHUB_REPOSITORY"

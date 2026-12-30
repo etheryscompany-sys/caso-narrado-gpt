@@ -30,6 +30,7 @@ from pathlib import Path
 import cv2
 from comum import salvar_imagem, ler_pixels
 import conferencia
+import fidelidade
 import numpy as np
 
 import canto as CA
@@ -193,7 +194,13 @@ class Clip:
         i = int(min(max(i, 0), self.n - 1))
         if i == self.ult:
             return self.quadro_ult
-        if i != self.ult + 1:
+        if self.ult >= 0 and 1 < i - self.ult <= 8:
+            # A 1,1x basta avançar o quadro saltado, sem decodificar o grupo inteiro outra vez.
+            for _ in range(i - self.ult - 1):
+                if not self.cap.grab():
+                    self.cap.set(cv2.CAP_PROP_POS_FRAMES, i)
+                    break
+        elif i != self.ult + 1:
             self.cap.set(cv2.CAP_PROP_POS_FRAMES, i)
         ok, f = self.cap.read()
         if not ok:
@@ -224,6 +231,7 @@ class Montador:
         self.pontos = ler_json(self.trab / "pontos.json")
         from biblioteca import aplicar
         conferencia.validar(mapa, self.pal, self.dur, self.midias)
+        fidelidade.verificar(self.trab, d, mapa)
         mapa = aplicar(mapa, self.pal, self.midias)
         self.ajustes = mapa.get("ajustes", {})
         self.fotos, self.clips, self.paineis = {}, {}, {}
@@ -389,7 +397,7 @@ class Montador:
             elif self.cartao:   # tipo cartao: cada risquinho some sozinho uns segundos depois de pronto
                 fim = t0 + float(tr.get("dur", dur_p)) + float(tr.get("fica", CT.MARCA_FICA))
                 fora = {k: fim for k in range(len(caminhos))}
-            out.append({"origem": tr, "t0": t0, "dur": float(tr.get("dur", dur_p)), "curva": tr.get("curva", curva), "cenas": cenas,
+            out.append({"origem": tr, "t0": t0, "dur_padrao": dur_p, "dur": float(tr.get("dur", dur_p)), "curva": tr.get("curva", curva), "cenas": cenas,
                         "foto": foto, "caminhos": caminhos, "area": area, "tipo": tipo, "fase": fase, "fora": fora,
                         "tres_q": self.pontos[foto].get("tipo") == "malha"})
         if self.apaga:  # cada risco já desenhado some sozinho, do último para o primeiro (como desfazer)
@@ -1469,9 +1477,10 @@ class Montador:
             if foto not in self.pontos:
                 sys.exit("A foto %s não tem pontos do rosto (rode a etapa preparar; veja _cn/pontos_*.png)." % foto)
             caminhos, jeito, dur, fica = PA.construir(tr["area"], self.pontos[foto], self.ajustes.get(foto))
+            dur_padrao = dur
             dur = float(tr.get("dur", dur))
             fica = tr.get("fica", fica)
-            out.append({"origem": tr, "t0": t0, "dur": dur, "curva": tr.get("curva", "linear" if jeito == "vermelho" else "suave"),
+            out.append({"origem": tr, "t0": t0, "dur_padrao": dur_padrao, "dur": dur, "curva": tr.get("curva", "linear" if jeito == "vermelho" else "suave"),
                         "cenas": cenas, "foto": foto, "caminhos": caminhos, "jeito": jeito, "area": tr["area"],
                         "fim": t0 + dur + float(fica) if fica is not None else 1e9, "fora": {}})
         return out
@@ -1988,8 +1997,13 @@ def executar_montagem(pasta, trab, mapa, args, ate):
     if "--previa" in sys.argv:
         ts = [t for t in m.momentos() if ate is None or t <= ate]
         folha([(t, m.quadro(t)) for t in ts], trab / "previa.jpg")
+        if ate is None:
+            fidelidade.previa(trab, mapa, conferencia.identidade(trab, pasta), salvar=True)
+        else:
+            (trab / "previa.json").unlink(missing_ok=True)
         print("Prévia pronta: %s (%d quadros)" % (trab / "previa.jpg", len(ts)))
         return
+    fidelidade.previa(trab, mapa, conferencia.identidade(trab, pasta))
     total = m.dur if ate is None else min(ate, m.dur)
     n = int(round(total * FPS))
     tempo = float(os.environ.get("CN_TEMPO") or 0)

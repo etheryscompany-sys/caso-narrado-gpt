@@ -456,6 +456,8 @@ def ouvir_trecho(pasta, de, ate):
         if (pasta / "termos.txt").exists():
             termos = ", ".join(l.strip() for l in (pasta / "termos.txt").read_text(encoding="utf-8").splitlines() if l.strip())
         palavras, _ = transcrever(wav, termos)
+    from fidelidade import registrar_escuta
+    registrar_escuta(trab, dados, de, palavras)
     print("Trecho %.2f–%.2f s, ouvido sozinho:" % (de, ate))
     print("  " + " ".join(w["w"] for w in palavras))
     print("  " + " ".join("%s@%.2f" % (w["w"], de + w["s"]) for w in palavras))

@@ -71,6 +71,17 @@ class Marcas(unittest.TestCase):
         self.assertEqual(biblioteca.aplicar(self.mapa,self.pal,{})["profissional"][0]["t"],0)
         self.mapa["profissional"][0]["t"]=1.2
         self.assertEqual(biblioteca.aplicar(self.mapa,self.pal,{})["profissional"][0]["t"],1.2)
+    def test_camara_duracao_e_descarte(self):
+        conf.planejar(self.m,self.mapa)
+        self.cena["camera"]=dict(zoom=[1.0,1.1])
+        with self.assertRaises(SystemExit):self.check()
+        self.cena.pop("camera")
+        self.tr["dur_padrao"]=self.tr["dur"]
+        self.tr["dur"]=.01
+        with self.assertRaises(SystemExit):self.check()
+        self.m.tracos=[]
+        with self.assertRaises(SystemExit):self.check()
+
     def test_cache(self):
         pasta=self.t/"_cn"
         pasta.mkdir()

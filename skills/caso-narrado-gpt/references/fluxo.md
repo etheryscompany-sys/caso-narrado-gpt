@@ -44,7 +44,7 @@ Erros de 13/12, nos testes com material novo. Valem para os 7 tipos.
   1 s só para caber o modelo inteiro. Na entrega, diga que com a gravação inteira o vídeo fica completo.
 - **Legenda é o que ela disse.** Leia o `frases.txt` como quem ouve: palavra que não faz sentido na frase ("amassando
   o rosto") é erro do transcritor, mesmo sem aviso. Rode `cn.py ouvir <pasta> <de> <até>` (os segundos da frase): ele
-  ouve só aquele trecho, sozinho, e quase sempre acerta. Corrija com `"corrige"` (o texto pode ter várias palavras:
+  ouve só aquele trecho, sozinho, e quase sempre acerta. Se a escuta confirmar o erro, corrija com `"corrige"` (o texto pode ter várias palavras:
   `{"de": 31, "ate": 32, "texto": "a maçã do"}`). Nunca invente: se nem assim fizer sentido, pergunte na entrega.
 
 Leia antes de decidir: `references/conceito.md` (o que cada elemento faz e quando entra) e

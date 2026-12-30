@@ -26,6 +26,8 @@ Técnica de corte adaptada da skill video-falado (mesmo autor): borda pela energ
 passe só com select.
 """
 import math
+import os
+import time
 import shutil
 import sys
 import wave
@@ -250,7 +252,28 @@ def medir_fala(clip, passo=2.0, maximo=16):
             "queixo_y": round(float(qy), 1), "quadros_com_rosto": len(medidas)}
 
 
+def preparar_clip(trab, narr, filtro, inicio):
+    """Pula a codificação concluída se a sessão parar antes da medição do rosto."""
+    from fidelidade import chave
+    entrada = narr.stat()
+    fonte = chave([str(narr), entrada.st_mtime_ns, entrada.st_size, filtro, FPS])
+    ficha = trab / "clip_corte.json"
+    alvo = trab / "fala.mp4"
+    if alvo.is_file() and ler_json(ficha) == dict(fonte=fonte, tamanho=alvo.stat().st_size, data=alvo.stat().st_mtime_ns):
+        return
+    tmp = trab / "fala_cortando.mp4"
+    rodar([ffmpeg(), "-v", "error", "-y", "-i", str(narr), "-an", "-vf", filtro, "-r", str(FPS), "-c:v", "libx264",
+           "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(tmp)])
+    tmp.replace(alvo)
+    gravar_json(ficha, dict(fonte=fonte, tamanho=alvo.stat().st_size, data=alvo.stat().st_mtime_ns))
+    limite = float(os.environ.get("CN_TEMPO") or 0)
+    if limite and time.monotonic()-inicio >= limite * .55:
+        print("CONTINUA. Vídeo cortado. Repita o comando para medir o rosto e conferir as emendas.", flush=True)
+        sys.exit(0)
+
+
 def main():
+    inicio_corte = time.monotonic()
     utf8()
     if len(sys.argv) < 2:
         sys.exit("Uso: cortar.py <pasta>")
@@ -270,6 +293,9 @@ def main():
     from comum import EXT_AUDIO
     narr = achar_narracao(pasta)
     so_audio = narr.suffix.lower() in EXT_AUDIO
+    # Nenhuma etapa de vídeo pode usar o corte anterior enquanto esta não concluir.
+    (trab / "segmentos.json").unlink(missing_ok=True)
+    (trab / "previa.json").unlink(missing_ok=True)
     cortes = ler_json(trab / "cortes.json", {})
     integral = cortes.get("manter_integral", False)
     if integral and ("ficam" in cortes or cortes.get("tirar_palavras")):
@@ -340,8 +366,7 @@ def main():
         expr = "+".join("between(t,%.4f,%.4f)" % (s["ini"] - 0.25 / FPS, s["fim"] - 0.5 / FPS) for s in segs)
         filtro = f"{cor}fps={FPS},select='{expr}',setpts=N/({FPS}*TB),scale=-2:'if(gt(ih,iw),{H},{W})',setsar=1"
         print("Cortando o vídeo de quem fala (%d trechos, velocidade %.2fx)..." % (len(segs), vel), flush=True)
-        rodar([ffmpeg(), "-v", "error", "-y", "-i", str(narr), "-an", "-vf", filtro, "-r", str(FPS), "-c:v", "libx264",
-               "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(trab / "fala.mp4")])
+        preparar_clip(trab, narr, filtro, inicio_corte)
 
     def mapear(t, para_frente):
         for k, s in enumerate(segs):
@@ -378,10 +403,13 @@ def main():
     trocas = [s["t"] for s in segs[1:] if s["visivel"]]
     gravar_json(trab / "palavras.json", dict(dados, narracao="_cn/narracao_corte.wav", duracao=round(duracao, 3),
                                               palavras=novas, cortado=True, velocidade=vel))
-    gravar_json(trab / "segmentos.json", {"segmentos": segs, "duracao": round(duracao, 3), "velocidade": vel,
-                                          "cortes": pontos, "trocas": trocas})
+    from fidelidade import chave
+    registro = {"fala_sha256": chave(ler_json(trab / "palavras.json")),
+                "segmentos": segs, "duracao": round(duracao, 3), "velocidade": vel,
+                "cortes": pontos, "trocas": trocas}
     (trab / "frases.txt").write_text(texto_frases(novas, frases(novas)), encoding="utf-8")
     if so_audio:
+        gravar_json(trab / "segmentos.json", registro)
         print(f"Áudio pronto em {duracao:.2f} s a {vel:.2f}x. Confira frases.txt.")
         return
     ficha = medir_fala(trab / "fala.mp4")
@@ -392,6 +420,7 @@ def main():
                   "inicios_1x": [round(s["t0"], 4) for s in segs]})
     gravar_json(trab / "fala.json", ficha)
     folha_dos_cortes(trab / "fala.mp4", segs, trab / "cortes_conferir.jpg")
+    gravar_json(trab / "segmentos.json", registro)
     print("Corte: %s → %s (%d trechos; %d cortes visíveis, %d escondidos; velocidade %.2fx). Rosto de quem fala: %s."
           % (tc(palavras[-1]["e"]), tc(duracao), len(segs), len(trocas), len(pontos) - len(trocas), vel,
              "achado" if ficha.get("rosto") else "NÃO achado (enquadra pelo meio)"))

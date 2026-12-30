@@ -42,6 +42,14 @@ def diagnostico():
 
 def executar():
     import offline, tempfile
+    if (base.parent / 'offline' / 'python.tar.gz').exists():
+        import runtime
+        if not offline.disponivel():
+            sys.exit("O pacote completo requer Linux x86-64 e o detector offline.")
+        if Path(sys.executable).resolve() != (runtime.CACHE/runtime.PY).resolve():
+            py, env = runtime.ambiente()
+            sys.exit(subprocess.call([py, str(base / "cn.py"), *sys.argv[1:]], env=env))
+        return main()
     if (offline.disponivel() and not os.environ.get("CN_ISOLADO")
             and importlib.util.find_spec("mediapipe") is None):
         with tempfile.TemporaryDirectory(prefix="cn-detector-") as tmp:

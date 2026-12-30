@@ -1,5 +1,11 @@
 # Formato do `_cn/mapa.json`
 
+## Leia antes dos exemplos
+
+Nos sete estilos, complete cada item de `tracos` com `em`, `palavra` e `fase` (queixa ou tratamento). Os exemplos abaixo ilustram formas e cenas de outras gravações. Não copie palavras, índices, durações ou deslocamentos. Segundos fixos valem para cenas e comandos da profissional. Uma marca precisa de palavra. Para um conjunto de palavras, use o início real em `desde`. Omita `antes_s` e `dur`. Uma duração diferente só é aceita com pedido explícito da pessoa (`duracao_solicitada` no traço). Use câmera estável nas cenas com marcas.
+
+O texto da legenda e do título vem da fala. Omita texto e texto2 nos títulos. `corrige` pode ajustar acentos, caixa e pontuação. Se alterar palavras, confirme com `cn.py ouvir` no trecho real. Só use `solicitado` como verdadeiro no item de correção ou título se a pessoa tiver fornecido o novo texto. Refaça a prévia completa após qualquer ajuste.
+
 Tudo é preso às **palavras numeradas** de `_cn/frases.txt` (`[54]queixo` → `"em": 54`). Tempos em segundos só quando preciso.
 
 ```json

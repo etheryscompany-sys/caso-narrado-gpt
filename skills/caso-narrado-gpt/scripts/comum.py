@@ -23,8 +23,8 @@ LEGENDA_Y = 0.706        # linha do texto a 70,6% da altura, igual em todo o ví
 LEGENDA_ATRASO = 0.045   # a troca cai, em média, 0,05 s depois do começo da palavra (Whisper tem ±0,1 s)
 
 EXT_VIDEO = {".mp4", ".mov", ".m4v", ".mkv", ".webm"}
-EXT_FOTO = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".heic"}
-EXT_AUDIO = {".mp3", ".m4a", ".wav", ".aac", ".ogg", ".flac"}
+EXT_FOTO = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".heic", ".heif"}
+EXT_AUDIO = {".mp3", ".m4a", ".wav", ".aac", ".ogg", ".flac", ".opus"}
 
 # Vocabulário que ajuda a transcrição a acertar os nomes do rosto (o Whisper ouviu "preencheu a malar" como
 # "preencheu uma larga"). O termos.txt da pessoa vem junto.
@@ -197,7 +197,7 @@ def ler_imagem(caminho):
     import cv2
     import numpy as np
     caminho = Path(caminho)
-    if caminho.suffix.lower() == ".heic":
+    if caminho.suffix.lower() in (".heic", ".heif"):
         try:
             import pillow_heif
             from PIL import Image, ImageOps
