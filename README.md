@@ -2,7 +2,7 @@
 
 Versão 13.2.3 da skill Caso Narrado para criar vídeos verticais com legendas e marcações sincronizadas à fala. A velocidade padrão é 1,1×.
 
-**[Baixar Análise de Caso GPT 13.2.3 completa, 363 MB](https://github.com/etheryscompany-sys/caso-narrado-gpt/releases/download/v13.2.3/caso-narrado-gpt.zip)**
+**[Baixar Análise de Caso GPT 13.2.3 completa, 363 MB](https://github.com/etheryscompany-sys/caso-narrado-gpt/releases/tag/v13.2.3)**
 
 Este é o pacote usado na biblioteca. Ele inclui o Whisper Small para transcrever a gravação em português mesmo quando a sessão do ChatGPT está sem acesso à internet.
 
@@ -44,6 +44,6 @@ Resultado 1, Narração, Tela Dividida, Antes e Depois, Narração com Atendimen
 
 Consulte [as instruções](skills/caso-narrado-gpt/SKILL.md) para preparar o ambiente com Python, FFmpeg e as dependências de montagem. O pacote completo inclui o ambiente Python, NumPy, OpenCV, Pillow e FFmpeg. A versão compacta exige esses componentes previamente instalados. A transcrição incluída requer Linux x86-64 compatível com AVX2, FMA, F16C, BMI2, SSE4.2 e permissão para executar o motor temporário. Essa exigência vale para o ambiente da conversa. A aluna só anexa o ZIP e, após a confirmação, os arquivos do caso. Confira as palavras da gravação antes de finalizar as legendas.
 
-Para distribuição, use o [ZIP completo do lançamento 13.2.3](https://github.com/etheryscompany-sys/caso-narrado-gpt/releases/download/v13.2.3/caso-narrado-gpt.zip). O arquivo menor da raiz do repositório é a edição compacta com Whisper Base e pode cometer mais erros. Para gerar o ZIP completo com Whisper Small, o responsável pela distribuição usa `python tools/empacotar.py DESTINO.zip`. Cada versão funciona sozinha. Veja [os componentes](skills/caso-narrado-gpt/offline/LEIA-ME.md).
+Para distribuição, use o [ZIP completo do lançamento 13.2.3](https://github.com/etheryscompany-sys/caso-narrado-gpt/releases/tag/v13.2.3). O arquivo menor da raiz do repositório é a edição compacta com Whisper Base e pode cometer mais erros. Para gerar o ZIP completo com Whisper Small, o responsável pela distribuição usa `python tools/empacotar.py DESTINO.zip`. Cada versão funciona sozinha. Veja [os componentes](skills/caso-narrado-gpt/offline/LEIA-ME.md).
 
 Use apenas material autorizado. Nunca publique fotos, vídeos, áudios ou dados de pacientes neste repositório ou nas issues.

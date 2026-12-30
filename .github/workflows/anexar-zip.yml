@@ -10,7 +10,7 @@ on:
           - ubuntu-22.04
         default: ubuntu-latest
       versao:
-        description: Tag do lançamento em rascunho
+        description: Tag do lançamento em rascunho ou com SHA-256 declarado
         required: true
         type: string
       sha256:
@@ -41,12 +41,22 @@ jobs:
           cd "$RUNNER_TEMP"
           echo "$HASH  caso-narrado-gpt.zip" | sha256sum --check
           unzip -tq caso-narrado-gpt.zip
-      - name: Anexar sem substituir arquivos ou publicar o rascunho
+      - name: Anexar o pacote verificado sem substituir arquivos
         env:
           GH_TOKEN: ${{ github.token }}
           VERSAO: ${{ inputs.versao }}
+          HASH: ${{ inputs.sha256 }}
         run: |
           set -eu
           [[ "$VERSAO" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test "$(gh release view "$VERSAO" -R "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')" = true
-          gh release upload "$VERSAO" "$RUNNER_TEMP/caso-narrado-gpt.zip" -R "$GITHUB_REPOSITORY"
+          arquivo="caso-narrado-gpt.zip"
+          dados=$(gh release view "$VERSAO" -R "$GITHUB_REPOSITORY" --json isDraft,body,assets)
+          # Depois da publicação, só anexar o arquivo que o responsável já aprovou na ficha.
+          if [[ $(jq -r '.isDraft' <<< "$dados") != true ]]; then
+            grep -Fxq "SHA-256 do ZIP completo — $HASH" <<< "$(jq -r '.body' <<< "$dados")"
+          fi
+          if jq -e --arg a "$arquivo" '.assets[] | select(.name == $a)' <<< "$dados" >/dev/null; then
+            jq -e --arg a "$arquivo" --arg h "sha256:$HASH" '.assets[] | select(.name == $a and .state == "uploaded" and .digest == $h)' <<< "$dados" >/dev/null
+          else
+            gh release upload "$VERSAO" "$RUNNER_TEMP/$arquivo" -R "$GITHUB_REPOSITORY"
+          fi
