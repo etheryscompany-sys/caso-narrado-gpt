@@ -2,6 +2,13 @@ name: Anexar ZIP verificado ao lançamento
 on:
   workflow_dispatch:
     inputs:
+      ambiente:
+        description: Ambiente Linux de montagem
+        type: choice
+        options:
+          - ubuntu-latest
+          - ubuntu-22.04
+        default: ubuntu-latest
       versao:
         description: Tag do lançamento em rascunho
         required: true
@@ -15,7 +22,7 @@ permissions:
 jobs:
   anexar:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.ambiente == 'ubuntu-22.04' && 'ubuntu-22.04' || 'ubuntu-latest' }}
     timeout-minutes: 12
     steps:
       - name: Obter os arquivos públicos desta revisão
