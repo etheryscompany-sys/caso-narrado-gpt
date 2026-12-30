@@ -19,11 +19,49 @@ def virada(palavras, fim):
             candidatos.append(i)
     return candidatos[0] if candidatos else None
 
+def troca_perfil(mapa, pal, midias):
+    """Na abertura foto/perfil/foto sem desenho, acompanhe a fala da própria gravação."""
+    cenas = mapa["cenas"]
+    tipo = mapa.get("tipo")
+    if tipo not in ("perfil", "lousa") or len(cenas) < 3:
+        return
+    a, b, c = cenas[:3]
+    if any("em" not in x or {"t","antes_s","palavra","fala","cartao"} & x.keys() for x in (a,b,c)):
+        return
+    if not (a["em"] == 0 < b["em"] < c["em"]) or a.get("midia") != c.get("midia"):
+        return
+    foto, lado = (midias.get(x.get("midia"), {}) for x in (a,b))
+    if (foto.get("tipo") != "foto" or foto.get("perfil") or lado.get("tipo") != "foto"
+            or not lado.get("perfil")):
+        return
+    marcas = mapa.get("tracos", [])
+    if any("em" not in m or "t" in m or m["em"] < c["em"] for m in marcas):
+        return
+    if tipo == "perfil" and marcas and len(cenas) == 3:
+        marca = min(marcas, key=lambda m: m["em"])
+        if marca.get("fase") != "queixa" or "antes_s" in marca:
+            return
+        i = marca.get("desde", marca["em"]) - 1
+        if i > c["em"] and pal[i]["w"].casefold() in {"o","a","os","as","uma","um","umas","uns"}:
+            c["em"] = i
+    if tipo == "lousa":
+        fim = next((i+1 for i in range(c["em"]) if pal[i]["w"].endswith((".", "!", "?"))), None)
+        if fim is None or b["em"] >= fim or pal[fim-1]["e"] - pal[0]["s"] < 4:
+            return
+        meio = (pal[fim-1]["e"] + pal[0]["s"]) / 2
+        opcoes = [i for i in range(1, fim)
+                  if (pal[i-1]["w"].endswith((",", "…", ";")) or pal[i]["s"] - pal[i-1]["e"] >= .2)
+                  and pal[0]["s"] + 2 <= pal[i]["s"] <= pal[fim-1]["e"] - 1]
+        if opcoes:
+            b["em"] = min(opcoes, key=lambda i: abs(pal[i]["s"]-meio))
+
+
 def aplicar(mapa, palavras, midias):
     cenas = mapa.get("cenas", [])
     if not cenas or not palavras or mapa.get("padrao_biblioteca") is False:
         return mapa
     mapa = deepcopy(mapa)
+    troca_perfil(mapa, palavras, midias)
     cenas = mapa["cenas"]
     g = cenas[0]
     tipo = mapa.get("tipo", "perfil")

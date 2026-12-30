@@ -1,8 +1,8 @@
 # Análise de Caso GPT
 
-Versão 13.2.1 da skill Caso Narrado para criar vídeos verticais com legendas e marcações sincronizadas à fala. A velocidade padrão é 1,1×.
+Versão 13.2.2 da skill Caso Narrado para criar vídeos verticais com legendas e marcações sincronizadas à fala. A velocidade padrão é 1,1×.
 
-**[Baixar Análise de Caso GPT 13.2.1 completa, 363 MB](https://github.com/etheryscompany-sys/caso-narrado-gpt/releases/download/v13.2.1/caso-narrado-gpt.zip)**
+**[Baixar Análise de Caso GPT 13.2.2 completa, 363 MB](https://github.com/etheryscompany-sys/caso-narrado-gpt/releases/download/v13.2.2/caso-narrado-gpt.zip)**
 
 Este é o pacote usado na biblioteca. Ele inclui o Whisper Small para transcrever a gravação em português mesmo quando a sessão do ChatGPT está sem acesso à internet.
 
@@ -17,7 +17,12 @@ Este é o pacote usado na biblioteca. Ele inclui o Whisper Small para transcreve
 
 Se o navegador descompactar o arquivo, baixe novamente e selecione o ZIP pelo botão **+**, sem abri-lo. Não é preciso instalar programas no celular.
 
-## O que muda na versão 13.2.1
+## O que muda na versão 13.2.2
+
+- Narração e Narração com Atendimento ajustam as trocas entre foto e perfil pelas pausas e palavras de cada caso.
+- O pacote completo permite apenas uma exportação por vez. Quando pedir vários estilos, use uma pasta por montagem e conclua um vídeo antes de exportar o seguinte. As revisões e as retomadas permanecem independentes.
+
+## Revisão dos sete estilos
 
 - As legendas e os títulos acompanham as palavras da gravação. O editor confere substituições com a reescuta do trecho e admite textos explicitamente pedidos pela pessoa.
 - A montagem confere as palavras e durações dos desenhos nos sete estilos. Uma mudança no mapa invalida a prévia. Antes da entrega, confira visualmente os pontos e os quadros exportados.
@@ -37,6 +42,6 @@ Resultado 1, Narração, Tela Dividida, Antes e Depois, Narração com Atendimen
 
 Consulte [as instruções](skills/caso-narrado-gpt/SKILL.md) para preparar o ambiente com Python, FFmpeg e as dependências de montagem. O pacote completo inclui o ambiente Python, NumPy, OpenCV, Pillow e FFmpeg. A versão compacta exige esses componentes previamente instalados. A transcrição incluída requer Linux x86-64 compatível com AVX2, FMA, F16C, BMI2, SSE4.2 e permissão para executar o motor temporário. Essa exigência vale para o ambiente da conversa. A aluna só anexa o ZIP e, após a confirmação, os arquivos do caso. Confira as palavras da gravação antes de finalizar as legendas.
 
-Para distribuição, use o [ZIP completo do lançamento 13.2.1](https://github.com/etheryscompany-sys/caso-narrado-gpt/releases/download/v13.2.1/caso-narrado-gpt.zip). O arquivo menor da raiz do repositório é a edição compacta com Whisper Base e pode cometer mais erros. Para gerar o ZIP completo com Whisper Small, o responsável pela distribuição usa `python tools/empacotar.py DESTINO.zip`. Cada versão funciona sozinha. Veja [os componentes](skills/caso-narrado-gpt/offline/LEIA-ME.md).
+Para distribuição, use o [ZIP completo do lançamento 13.2.2](https://github.com/etheryscompany-sys/caso-narrado-gpt/releases/download/v13.2.2/caso-narrado-gpt.zip). O arquivo menor da raiz do repositório é a edição compacta com Whisper Base e pode cometer mais erros. Para gerar o ZIP completo com Whisper Small, o responsável pela distribuição usa `python tools/empacotar.py DESTINO.zip`. Cada versão funciona sozinha. Veja [os componentes](skills/caso-narrado-gpt/offline/LEIA-ME.md).
 
 Use apenas material autorizado. Nunca publique fotos, vídeos, áudios ou dados de pacientes neste repositório ou nas issues.

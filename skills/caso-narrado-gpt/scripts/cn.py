@@ -84,6 +84,17 @@ def main():
             arquivo="preparar"
             args.insert(1,"--"+etapa)
         else: sys.exit("Etapa desconhecida.")
-    sys.exit(subprocess.call([sys.executable,str(base/(arquivo+".py")),*args]))
+    cmd = [sys.executable, str(base/(arquivo+".py")), *args]
+    cache = base.parent / ".cn132"
+    if etapa == "video" and sys.platform.startswith("linux") and cache.is_dir():
+        # O filho conserva a trava mesmo se o processo pai for interrompido.
+        import fcntl
+        with (cache / "video.lock").open("a") as trava:
+            try:
+                fcntl.flock(trava, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                sys.exit("Já existe uma exportação em andamento. Aguarde o término e repita este comando.")
+            sys.exit(subprocess.call(cmd, pass_fds=(trava.fileno(),)))
+    sys.exit(subprocess.call(cmd))
 if __name__=="__main__":
     executar()

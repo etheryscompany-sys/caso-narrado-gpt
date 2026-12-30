@@ -11,6 +11,35 @@ import biblioteca
 import conferencia as conf
 
 
+class Trocas(unittest.TestCase):
+    def setUp(self):
+        self.m = {"tipo":"lousa", "cenas":[dict(em=0,midia="a"),dict(em=2,midia="b"),dict(em=9,midia="a")],
+                  "tracos":[dict(em=12,fase="queixa")]}
+        self.mid = {"a":dict(tipo="foto"),"b":dict(tipo="foto",perfil=True)}
+        self.p = [dict(w=w, s=i*.75, e=(i+1)*.75) for i,w in enumerate(
+            "Ao sorrir, você nota, ao lado, esta diferença? Veja como aparece a dobra".split())]
+    def novo(self):
+        return [x["em"] for x in biblioteca.aplicar(self.m,self.p,self.mid)["cenas"]]
+    def test_pausa_real(self):
+        self.assertEqual(self.novo(),[0,4,9])
+        for p in self.p[:5]:
+            p["s"] *= .55
+            p["e"] *= .55
+        self.assertEqual(self.novo(),[0,5,9])
+        self.assertEqual(self.m["cenas"][1]["em"],2)
+    def test_retorno(self):
+        self.m["tipo"] = "perfil"
+        self.assertEqual(self.novo(),[0,2,11])
+        self.m["tracos"].append(dict(em=5,fase="queixa"))
+        self.assertEqual(self.novo(),[0,2,9])
+    def test_preserva(self):
+        self.m["padrao_biblioteca"] = False
+        self.assertEqual(self.novo(),[0,2,9])
+        self.m["padrao_biblioteca"] = True
+        self.mid["b"]["perfil"] = False
+        self.assertEqual(self.novo(),[0,2,9])
+
+
 class Marcas(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
